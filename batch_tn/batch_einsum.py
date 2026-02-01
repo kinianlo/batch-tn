@@ -45,7 +45,14 @@ def get_batched_einsum_equation(original_eq: str, batch_symbol: Optional[str] = 
         where 'e' is the next character after the highest character in the original equation.
     """
     if batch_symbol is None:
-        batch_symbol = chr(max(ord(c) for c in original_eq) + 1)
+        possible_chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        for char in possible_chars:
+            if char not in original_eq:
+                batch_symbol = char
+                break
+
+        if batch_symbol is None:
+            raise ValueError(f"Could not find an available batch symbol for equation: {original_eq}")
 
     left_side, right_side = original_eq.split('->')
     terms = left_side.split(',')

@@ -15,3 +15,17 @@ def test_batch_einsum():
     # check that the result matches with the numpy einsum
     expected = np.einsum(eq, *arrays)
     assert np.allclose(results[0], expected)
+
+def test_batch_einsum_with_z():
+    # Regression test for equations containing 'z'
+    # This ensures that the batch symbol selection logic handles cases where 'z' is present
+    eq = 'z,z->z'
+    size_dict = {'z': 2}
+
+    shapes = [tuple(size_dict[t] for t in term) for term in eq.split('->')[0].split(',')]
+    arrays = [np.random.rand(*shape) for shape in shapes]
+
+    results = batch_einsum([eq]*5, [arrays]*5)
+
+    expected = np.einsum(eq, *arrays)
+    assert np.allclose(results[0], expected)
